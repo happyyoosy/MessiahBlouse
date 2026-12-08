@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>메시아 합창제 블라우스 사이즈 신청</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 가독성이 뛰어난 Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef4ff',
+              100: '#d9e6ff',
+              500: '#3b66d4',
+              600: '#2d52b8',
+              700: '#234094',
+              900: '#17295e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen flex flex-col justify-between selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- 상단 유틸리티 바 (링크 공유 및 관리자 안내) -->
+  <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 bg-brand-50 border border-brand-100 px-3 py-1.5 rounded-full">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+      </svg>
+      메시아 합창제 단체복 신청
+    </span>
+
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="copyPageLink()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 px-3.5 py-2 rounded-xl shadow-sm transition">
+        <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
+        링크 복사
+      </button>
+      <button type="button" onclick="toggleAdminGuide()" class="text-sm font-semibold text-slate-500 hover:text-slate-800 bg-white/80 hover:bg-white border border-slate-200 px-3 py-2 rounded-xl transition" title="관리자 이메일 설정 안내">
+        관리자 안내
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 폼 컨테이너 -->
+  <main class="w-full max-w-2xl mx-auto px-4 py-3 flex-grow">
+    <!-- 알림 토스트/배너 영역 (alert() 대신 사용) -->
+    <div id="toast-box" class="hidden mb-4 p-4 rounded-2xl border text-base font-bold flex items-center justify-between shadow-sm transition-all">
+      <span id="toast-message"></span>
+      <button type="button" onclick="hideToast()" class="ml-3 text-sm underline opacity-80 hover:opacity-100">닫기</button>
+    </div>
+
+    <!-- 메인 카드 -->
+    <div id="form-card" class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+      <!-- 상단 헤더 배너 -->
+      <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 px-6 py-7 sm:px-9 sm:py-9 text-white">
+        <h1 class="text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight break-keep">
+          메시아 합창제 블라우스 주문을 위해 성함과 사이즈를 선택하고 보내주세요
+        </h1>
+        <p class="mt-2.5 text-brand-100 text-base sm:text-lg font-medium">
+          아래 치수표를 참고하신 후 성함과 원하시는 사이즈를 선택해 주세요.
+        </p>
+      </div>
+
+      <!-- 입력 폼 본문 -->
+      <form id="order-form" class="p-6 sm:p-9 space-y-9" novalidate>
+        
+        <!-- 1. 이름 입력 섹션 -->
+        <section>
+          <label for="applicant-name" class="flex items-center gap-2.5 text-xl sm:text-2xl font-extrabold text-slate-900 mb-3">
+            <span class="w-3 h-3 rounded-full bg-brand-600 inline-block"></span>
+            이름
+            <span class="text-base font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-lg">필수</span>
+          </label>
+          <input 
+            type="text" 
+            id="applicant-name" 
+            name="name" 
+            required 
+            autocomplete="name"
+            placeholder="성함을 입력해 주세요 (예: 홍길동)" 
+            class="w-full text-xl sm:text-2xl font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal bg-slate-50 focus:bg-white border-2 border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-500/15 rounded-2xl px-5 py-4 transition outline-none"
+          />
+        </section>
+
+        <!-- 2. 사이즈 치수 안내표 섹션 -->
+        <section>
+          <div class="flex items-baseline justify-between mb-3">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">
+              블라우스 상세 사이즈표
+            </h2>
+            <span class="text-sm sm:text-base font-semibold text-slate-500">(단위: cm)</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border-2 border-slate-200 shadow-sm">
+            <table class="w-full text-center border-collapse min-w-[340px]">
+              <thead>
+                <tr class="bg-slate-600 text-white text-base sm:text-lg font-bold">
+                  <th class="py-3.5 px-2 sm:px-4 border-r border-slate-500">사이즈</th>
+                  <th class="py-3.5 px-2 sm:px-4 border-r border-slate-500">A.어깨</th>
+                  <th class="py-3.5 px-2 sm:px-4 border-r border-slate-500">B.가슴</th>
+                  <th class="py-3.5 px-2 sm:px-4 border-r border-slate-500">C.허리</th>
+                  <th class="py-3.5 px-2 sm:px-4">E.밑단</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-lg sm:text-xl font-semibold text-slate-700">
+                <tr id="row-F" onclick="selectSizeFromTable('F')" class="cursor-pointer transition-colors hover:bg-brand-50/70">
+                  <td class="py-4 px-2 sm:px-4 font-extrabold text-slate-900 border-r border-slate-200 bg-slate-50/60">F</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">34.8</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">96</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">95</td>
+                  <td class="py-4 px-2 sm:px-4">102</td>
+                </tr>
+                <tr id="row-XL" onclick="selectSizeFromTable('XL')" class="cursor-pointer transition-colors hover:bg-brand-50/70">
+                  <td class="py-4 px-2 sm:px-4 font-extrabold text-slate-900 border-r border-slate-200 bg-slate-50/60">XL</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">37.1</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">110</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">109</td>
+                  <td class="py-4 px-2 sm:px-4">115</td>
+                </tr>
+                <tr id="row-XXL" onclick="selectSizeFromTable('XXL')" class="cursor-pointer transition-colors hover:bg-brand-50/70">
+                  <td class="py-4 px-2 sm:px-4 font-extrabold text-slate-900 border-r border-slate-200 bg-slate-50/60">XXL</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">39</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">118</td>
+                  <td class="py-4 px-2 sm:px-4 border-r border-slate-200">117</td>
+                  <td class="py-4 px-2 sm:px-4">120</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-sm sm:text-base text-slate-500">
+            * 표의 행을 터치하셔도 해당 사이즈가 자동 선택됩니다.
+          </p>
+        </section>
+
+        <!-- 3. 사이즈 선택 라디오 버튼 카드 섹션 -->
+        <section>
+          <div class="flex items-center gap-2.5 text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">
+            <span class="w-3 h-3 rounded-full bg-brand-600 inline-block"></span>
+            사이즈 선택
+            <span class="text-base font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-lg">필수</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 sm:gap-4" role="radiogroup" aria-label="블라우스 사이즈 선택">
+            <!-- F 옵션 -->
+            <label for="size-F" class="cursor-pointer group">
+              <input type="radio" id="size-F" name="size" value="F" class="peer sr-only" onchange="highlightSizeRow('F')">
+              <div class="flex flex-col items-center justify-center py-5 px-2 sm:py-6 rounded-2xl border-2 border-slate-300 bg-white text-slate-800 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-checked:ring-4 peer-checked:ring-brand-500/20 group-hover:border-brand-400 transition-all shadow-sm">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-400 flex items-center justify-center mb-2 peer-checked:border-brand-600 bg-white">
+                  <div class="radio-dot-F w-4 h-4 rounded-full bg-brand-600 scale-0 transition-transform"></div>
+                </div>
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">F</span>
+              </div>
+            </label>
+
+            <!-- XL 옵션 -->
+            <label for="size-XL" class="cursor-pointer group">
+              <input type="radio" id="size-XL" name="size" value="XL" class="peer sr-only" onchange="highlightSizeRow('XL')">
+              <div class="flex flex-col items-center justify-center py-5 px-2 sm:py-6 rounded-2xl border-2 border-slate-300 bg-white text-slate-800 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-checked:ring-4 peer-checked:ring-brand-500/20 group-hover:border-brand-400 transition-all shadow-sm">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-400 flex items-center justify-center mb-2 peer-checked:border-brand-600 bg-white">
+                  <div class="radio-dot-XL w-4 h-4 rounded-full bg-brand-600 scale-0 transition-transform"></div>
+                </div>
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">XL</span>
+              </div>
+            </label>
+
+            <!-- XXL 옵션 -->
+            <label for="size-XXL" class="cursor-pointer group">
+              <input type="radio" id="size-XXL" name="size" value="XXL" class="peer sr-only" onchange="highlightSizeRow('XXL')">
+              <div class="flex flex-col items-center justify-center py-5 px-2 sm:py-6 rounded-2xl border-2 border-slate-300 bg-white text-slate-800 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-700 peer-checked:ring-4 peer-checked:ring-brand-500/20 group-hover:border-brand-400 transition-all shadow-sm">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-400 flex items-center justify-center mb-2 peer-checked:border-brand-600 bg-white">
+                  <div class="radio-dot-XXL w-4 h-4 rounded-full bg-brand-600 scale-0 transition-transform"></div>
+                </div>
+                <span class="text-2xl sm:text-3xl font-extrabold tracking-tight">XXL</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. 보내기 버튼 -->
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            id="submit-btn"
+            class="w-full py-5 px-6 bg-brand-600 hover:bg-brand-700 active:bg-brand-900 disabled:bg-slate-400 text-white text-2xl sm:text-3xl font-extrabold rounded-2xl shadow-lg shadow-brand-600/30 transition-all flex items-center justify-center gap-3 cursor-pointer"
+          >
+            <span id="submit-btn-text">보내기</span>
+            <svg id="submit-spinner" class="hidden animate-spin h-7 w-7 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 네트워크 오류 등 예외 발생 시 표시되는 수동/백업 발송 안내 영역 -->
+        <div id="fallback-box" class="hidden p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-4">
+          <p class="text-lg font-bold text-amber-900 leading-relaxed">
+            자동 전송 연결이 원활하지 않습니다. 아래 버튼을 눌러 메일 앱으로 바로 보내시거나 내용을 복사해 전달해 주세요.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a id="mailto-fallback-link" href="#" class="flex-1 py-3.5 px-4 bg-amber-600 hover:bg-amber-700 text-white text-lg font-bold rounded-xl text-center shadow-sm transition">
+              메일 앱으로 바로 보내기
+            </a>
+            <button type="button" onclick="copyOrderSummary()" class="flex-1 py-3.5 px-4 bg-white hover:bg-amber-100 text-amber-900 border-2 border-amber-400 text-lg font-bold rounded-xl transition">
+              신청 내용 복사하기
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- 제출 완료 화면 카드 (초기 숨김) -->
+    <div id="success-card" class="hidden bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-8 sm:p-12 text-center space-y-6">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+        <svg class="w-11 h-11" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+          전송이 완료되었습니다!
+        </h2>
+        <p class="text-lg sm:text-xl text-slate-600">
+          입력하신 정보가 담당자 메일로 정상 발송되었습니다.
+        </p>
+      </div>
+
+      <!-- 제출 내역 요약 박스 -->
+      <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 max-w-md mx-auto text-left space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+          <span class="text-lg font-semibold text-slate-500">성함</span>
+          <span id="summary-name" class="text-2xl font-extrabold text-slate-900">-</span>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span class="text-lg font-semibold text-slate-500">선택 사이즈</span>
+          <span id="summary-size" class="text-2xl font-extrabold text-brand-600">-</span>
+        </div>
+      </div>
+
+      <div class="pt-4">
+        <button type="button" onclick="resetForm()" class="px-7 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-lg font-bold transition">
+          다른 단원 정보 추가 입력하기
+        </button>
+      </div>
+    </div>
+
+    <!-- 관리자 안내 모달/패널 (토글 가능) -->
+    <div id="admin-guide-panel" class="hidden mt-5 bg-white rounded-2xl border border-slate-300 p-6 shadow-md space-y-3 text-base text-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">📌 관리자 안내 (happyyoosy@gmail.com)</h3>
+        <button type="button" onclick="toggleAdminGuide()" class="text-sm font-bold text-slate-500 hover:text-slate-800">닫기 ✕</button>
+      </div>
+      <ol class="list-decimal list-inside space-y-2 leading-relaxed">
+        <li>이 파일을 웹에 호스팅(GitHub Pages, Netlify, Vercel 등)한 뒤 상단의 <strong>[링크 복사]</strong> 버튼을 눌러 단톡방에 공유하세요.</li>
+        <li><strong>최초 1회 인증 필수:</strong> 첫 번째 제출이 이루어질 때 <code>happyyoosy@gmail.com</code> 메일함으로 FormSubmit 인증 메일이 도착합니다. 메일 본문의 <strong>Activate Form</strong> 버튼을 한 번만 눌러주시면 이후 모든 단원의 신청 내역이 즉시 메일로 수신됩니다.</li>
+      </ol>
+    </div>
+  </main>
+
+  <!-- 하단 푸터 -->
+  <footer class="w-full max-w-2xl mx-auto px-4 py-6 text-center text-sm sm:text-base text-slate-500">
+    블라우스 주문 문의 및 수신 (유수연) · happyyoosy@gmail.com
+  </footer>
+
+  <script>
+    // 관리자 수신 이메일 주소
+    const ADMIN_EMAIL = 'happyyoosy@gmail.com';
+    const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${ADMIN_EMAIL}`;
+
+    // 현재 입력 데이터 저장용 상태
+    let lastSubmittedText = '';
+
+    /**
+     * 알림 메시지 배너 표시 (alert 대신 사용)
+     */
+    function showToast(message, type = 'info') {
+      const toastBox = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-message');
+      
+      toastBox.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'bg-brand-50', 'border-brand-200', 'text-brand-800');
+      
+      if (type === 'error') {
+        toastBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800');
+      } else if (type === 'success') {
+        toastBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+      } else {
+        toastBox.classList.add('bg-brand-50', 'border-brand-200', 'text-brand-800');
+      }
+      
+      toastMsg.textContent = message;
+      toastBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideToast() {
+      document.getElementById('toast-box').classList.add('hidden');
+    }
+
+    /**
+     * 사이즈 선택 시 상단 치수표의 해당 행 강조 및 라디오 점 애니메이션 처리
+     */
+    function highlightSizeRow(selectedSize) {
+      const sizes = ['F', 'XL', 'XXL'];
+      sizes.forEach(size => {
+        const row = document.getElementById(`row-${size}`);
+        const dot = document.querySelector(`.radio-dot-${size}`);
+        
+        if (size === selectedSize) {
+          row.classList.add('bg-brand-50', 'text-brand-900', 'font-extrabold');
+          if (dot) dot.classList.replace('scale-0', 'scale-100');
+        } else {
+          row.classList.remove('bg-brand-50', 'text-brand-900', 'font-extrabold');
+          if (dot) dot.classList.replace('scale-100', 'scale-0');
+        }
+      });
+      hideToast();
+    }
+
+    /**
+     * 치수표의 행을 클릭했을 때 해당 사이즈 라디오 버튼 선택
+     */
+    function selectSizeFromTable(size) {
+      const radio = document.getElementById(`size-${size}`);
+      if (radio) {
+        radio.checked = true;
+        highlightSizeRow(size);
+      }
+    }
+
+    /**
+     * 현재 페이지 링크 클립보드 복사 (iFrame 호환 execCommand 사용)
+     */
+    function copyPageLink() {
+      const url = window.location.href;
+      copyTextToClipboard(url, '접속 링크가 복사되었습니다. 단톡방에 붙여넣기 하여 공유해 주세요!');
+    }
+
+    /**
+     * 신청 내역 텍스트 클립보드 복사 (백업용)
+     */
+    function copyOrderSummary() {
+      if (!lastSubmittedText) return;
+      copyTextToClipboard(lastSubmittedText, '신청 내용이 복사되었습니다.');
+    }
+
+    function copyTextToClipboard(text, successMessage) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage, 'success');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 주소를 직접 선택해 복사해 주세요.', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    /**
+     * 관리자 안내 패널 토글
+     */
+    function toggleAdminGuide() {
+      const panel = document.getElementById('admin-guide-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    /**
+     * 폼 제출 및 happyyoosy@gmail.com 이메일 자동 발송 처리
+     */
+    document.getElementById('order-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      hideToast();
+
+      const nameInput = document.getElementById('applicant-name');
+      const selectedRadio = document.querySelector('input[name="size"]:checked');
+      
+      const applicantName = nameInput.value.trim();
+      const selectedSize = selectedRadio ? selectedRadio.value : '';
+
+      // 유효성 검사
+      if (!applicantName) {
+        showToast('성함을 입력해 주세요.', 'error');
+        nameInput.focus();
+        return;
+      }
+
+      if (!selectedSize) {
+        showToast('원하시는 블라우스 사이즈(F, XL, XXL)를 선택해 주세요.', 'error');
+        return;
+      }
+
+      // 제출 시각 포맷팅
+      const now = new Date();
+      const submittedTime = now.toLocaleString('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      // 백업용 텍스트 및 mailto 링크 세팅
+      const emailSubject = `[메시아 합창제 블라우스 주문] ${applicantName} - ${selectedSize}사이즈`;
+      const emailBody = `메시아 합창제 블라우스 주문 신청 내역입니다.\n\n- 성함: ${applicantName}\n- 선택 사이즈: ${selectedSize}\n- 접수 일시: ${submittedTime}`;
+      lastSubmittedText = emailBody;
+
+      const mailtoLink = document.getElementById('mailto-fallback-link');
+      mailtoLink.href = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+
+      // 버튼 로딩 상태 전환
+      const submitBtn = document.getElementById('submit-btn');
+      const submitBtnText = document.getElementById('submit-btn-text');
+      const submitSpinner = document.getElementById('submit-spinner');
+      
+      submitBtn.disabled = true;
+      submitBtnText.textContent = '전송 중입니다...';
+      submitSpinner.classList.remove('hidden');
+
+      try {
+        // FormSubmit.co AJAX API 호출 -> happyyoosy@gmail.com 으로 발송
+        const response = await fetch(FORMSUBMIT_AJAX_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: emailSubject,
+            _template: 'table',
+            _captcha: 'false',
+            '행사명': '메시아 합창제 블라우스 단체주문',
+            '성함': applicantName,
+            '선택_사이즈': selectedSize,
+            '접수_일시': submittedTime
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok && (result.success === 'true' || result.success === true)) {
+          // 성공 화면으로 전환
+          document.getElementById('summary-name').textContent = applicantName;
+          document.getElementById('summary-size').textContent = `${selectedSize} 사이즈`;
+          
+          document.getElementById('form-card').classList.add('hidden');
+          document.getElementById('success-card').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error(result.message || '전송 응답 오류');
+        }
+      } catch (error) {
+        // 로컬 파일(file://)에서 열었거나 네트워크 차단 시 안내 및 백업 발송 버튼 노출
+        showToast('자동 이메일 발송 중 문제가 발생했습니다. 아래 버튼을 이용해 주세요.', 'error');
+        document.getElementById('fallback-box').classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = '보내기';
+        submitSpinner.classList.add('hidden');
+      }
+    });
+
+    /**
+     * 추가 입력을 위한 폼 초기화
+     */
+    function resetForm() {
+      document.getElementById('order-form').reset();
+      highlightSizeRow('');
+      document.getElementById('fallback-box').classList.add('hidden');
+      document.getElementById('success-card').classList.add('hidden');
+      document.getElementById('form-card').classList.remove('hidden');
+      hideToast();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
